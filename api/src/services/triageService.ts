@@ -55,7 +55,6 @@ export async function triageTicket(request: TriageRequest): Promise<TriageOutput
   const startedAt = Date.now();
   const result = await generateText({
     model: getModel(env.MODEL_STANDARD),
-    maxRetries: 0,
     output: Output.object({ schema: TriageResultSchema }),
     system: triageInstructions,
     prompt: wrapCustomerText(`Subject: ${request.subject}\n\n${request.body}`),

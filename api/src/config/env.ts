@@ -15,6 +15,9 @@ const EnvSchema = z.object({
   // Estimated tokens of history sent to the model before older turns are summarised.
   CONTEXT_TOKEN_BUDGET: z.coerce.number().int().positive().default(6_000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+}).refine(({ NODE_ENV }) => NODE_ENV === 'test' || Boolean(process.env.OPENAI_API_KEY?.trim()), {
+  path: ['OPENAI_API_KEY'],
+  message: 'Set OPENAI_API_KEY in api/.env',
 });
 
 const parsed = EnvSchema.safeParse(process.env);
