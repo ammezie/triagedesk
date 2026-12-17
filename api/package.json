@@ -15,6 +15,7 @@
     "eval:compare": "tsx src/evals/compareRuns.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.138",
     "@triagedesk/contract": "workspace:*",
     "ai": "^7.1.5",
     "cors": "^2.8.6",

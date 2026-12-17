@@ -6,7 +6,7 @@ const EnvSchema = z.object({
   // The console's origin. CORS allows exactly this origin and nothing else.
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
   // The model that triages tickets and drafts replies.
-  MODEL_STANDARD: z.string().min(1, 'Set MODEL_STANDARD in api/.env, e.g. gpt-5-mini'),
+  MODEL_STANDARD: z.string().min(1, 'Set MODEL_STANDARD in api/.env'),
   // A cheaper model for summarising old turns and judging free text.
   MODEL_SMALL: z.string().min(1).optional(),
   DATABASE_URL: z.string().min(1, 'Set DATABASE_URL in api/.env'),
