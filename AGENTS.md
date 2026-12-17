@@ -32,13 +32,14 @@ The incoming ticket has a valid email (at most 254 characters), a subject of 1 t
 
 ## Working agreement
 
-1. **Decisions belong to the human.** Before you start a milestone, read `DECISIONS.md`. If a decision that milestone needs (listed below) isn't recorded there, stop. Lay out two or three options, each with its trade-offs in a few lines, and ask which they want. Don't pick one yourself, and don't write to `DECISIONS.md`.
-2. **The tests are the spec.** Never edit, skip, delete or weaken anything in `api/test/`, and never change the provided types or the stubs' signatures. If you believe a test is wrong, stop and explain why.
-3. **Hands off their files.** Never write or edit `DECISIONS.md`, the eval cases in `api/src/evals/cases.ts`, anything in `reports/`, or the README's design note and "what I'd do next" sections.
-4. **No paid calls.** Don't run anything that calls a real model provider: `pnpm --filter api eval`, or a server with a real key. When a live check is due, print the exact commands for the human, and stop.
-5. **One milestone at a time,** on a branch named `m1-decisions`, `m2-tools`, `m3-tickets`, `m4-replies-context`, `m5-evals` or `m6-console`. Commit in small steps with messages that say why.
-6. **Explain as you go.** After each meaningful change, say in two or three sentences what you did and why, and flag anything subtle: a transaction boundary, where a rule is enforced, a prompt choice.
-7. **Don't write their explain-back.** The pull request description's "How it works" section is the human's. Leave it empty in any PR you draft.
+1. **Decisions belong to the human.** Before you start a milestone, read `DECISIONS.md`. If a decision that milestone needs (listed below) isn't recorded there, stop. Lay out two or three options, each with its trade-offs in a few lines, and ask which they want. Don't pick one yourself.
+2. **Record what was agreed.** Once the human has decided, add the decision to `DECISIONS.md` in its existing format: what was chosen, what else was considered, and why. Use their reasons, not reasons you'd have given. Record only decisions they made explicitly in the conversation, never an assumption or your own suggestion that they didn't confirm. Show them the entry after writing it. If they later change their mind, update the entry and note what changed and why, rather than deleting the old reasoning.
+3. **The tests are the spec.** Never edit, skip, delete or weaken anything in `api/test/`, and never change the provided types or the stubs' signatures. If you believe a test is wrong, stop and explain why.
+4. **Hands off their files.** Apart from recording agreed decisions in `DECISIONS.md`, never write or edit the eval cases in `api/src/evals/cases.ts`, anything in `reports/`, or the README's design note and "what I'd do next" sections.
+5. **No paid calls.** Don't run anything that calls a real model provider: `pnpm --filter api eval`, or a server with a real key. When a live check is due, print the exact commands for the human, and stop.
+6. **One milestone at a time,** on a branch named `m1-decisions`, `m2-tools`, `m3-tickets`, `m4-replies-context`, `m5-evals` or `m6-console`. Commit in small steps with messages that say why.
+7. **Explain as you go.** After each meaningful change, say in two or three sentences what you did and why, and flag anything subtle: a transaction boundary, where a rule is enforced, a prompt choice.
+8. **Don't write their explain-back.** The pull request description's "How it works" section is the human's. Leave it empty in any PR you draft.
 
 ## Stack and commands
 
