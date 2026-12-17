@@ -1,0 +1,20 @@
+{
+  "name": "triagedesk",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @triagedesk/contract build && pnpm --parallel --filter api --filter web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @triagedesk/contract build && pnpm -r typecheck",
+    "test": "pnpm --filter @triagedesk/contract build && pnpm -r test",
+    "test:m1": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m1",
+    "test:m2": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m2",
+    "test:m3": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m3",
+    "test:m4": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m4",
+    "test:m5": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m5"
+  }
+}
