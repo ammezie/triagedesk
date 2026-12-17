@@ -1,4 +1,5 @@
 import type { FinishReason, LanguageModelUsage } from 'ai';
+import { logger } from '../lib/logger.js';
 
 export interface ModelCallRecord {
   operation: string;
@@ -16,6 +17,16 @@ export interface ModelCallRecord {
  * duration. Never log what the customer wrote.
  */
 export function logModelCall(record: ModelCallRecord): void {
-  void record;
-  throw new Error('Not implemented (M1): logModelCall');
+  const { operation, model, ticketId, finishReason, steps, usage, startedAt } = record;
+  logger.info({
+    operation,
+    model,
+    ticketId,
+    finishReason,
+    steps,
+    inputTokens: usage.inputTokens ?? null,
+    outputTokens: usage.outputTokens ?? null,
+    reasoningTokens: usage.outputTokenDetails.reasoningTokens ?? null,
+    durationMs: Date.now() - startedAt,
+  }, 'model call completed');
 }
