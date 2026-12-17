@@ -23,27 +23,23 @@ export type Sentiment = z.infer<typeof SentimentSchema>;
 export const LanguageSchema = z.enum(['en', 'fr', 'es', 'pt', 'de', 'other']);
 export type Language = z.infer<typeof LanguageSchema>;
 
-// M1: write TriageResultSchema from the product rules in the build brief: the
-// seven fields, their closed sets, and the limits on the two free-text fields.
-// Add .describe() to each field: the model reads those descriptions.
-// This placeholder accepts anything, so the tests fail until you replace it.
-export const TriageResultSchema = z.looseObject({}) as unknown as z.ZodType<{
-  category: Category;
-  priority: Priority;
-  sentiment: Sentiment;
-  language: Language;
-  summary: string;
-  suggested_action: string;
-  needs_human: boolean;
-}>;
+export const TriageResultSchema = z.object({
+  category: CategorySchema.describe('The main issue the customer wants resolved.'),
+  priority: PrioritySchema.describe(
+    'Urgent for many people blocked, money at risk or security concerns. High when one customer cannot use the product. Medium when an answer is needed soon. Low for feedback and requests.',
+  ),
+  sentiment: SentimentSchema.describe('The tone of the customer’s own words.'),
+  language: LanguageSchema.describe('The language of the customer’s own sentences, ignoring quoted material.'),
+  summary: z.string().min(1).max(280).describe('Summarize the issue and its impact in 1 to 280 characters.'),
+  suggested_action: z.string().min(1).max(280).describe('Give the support agent a concrete next step in 1 to 280 characters.'),
+  needs_human: z.boolean().describe('True when the issue requires human escalation.'),
+});
 export type TriageResult = z.infer<typeof TriageResultSchema>;
 
-// M1: the incoming ticket. A valid email (at most 254 characters), a subject of
-// 1 to 200 characters and a body of 1 to 8000, both trimmed.
 export const TriageRequestSchema = z.object({
-  customer_email: z.string(),
-  subject: z.string(),
-  body: z.string(),
+  customer_email: z.email().max(254),
+  subject: z.string().trim().min(1).max(200),
+  body: z.string().trim().min(1).max(8000),
 });
 export type TriageRequest = z.infer<typeof TriageRequestSchema>;
 
