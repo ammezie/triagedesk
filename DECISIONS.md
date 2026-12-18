@@ -12,7 +12,7 @@ Why:
 ## Provider and model (M1)
 Chose: OpenAI GPT-5.4 mini (`gpt-5.4-mini`).
 Considered: Google Gemini 3.1 Flash-Lite.
-Why: GPT-5.4 mini supports structured outputs and tool calling.
+Why: Both models support structured outputs and tool calling. I prioritised OpenAI’s enforcement of the 1–280 character limits on `summary` and `suggested_action` during generation over Gemini’s lower token costs. The application still validates every decision with Zod.
 
 ## Prompt structure (M1)
 Chose: Zero-shot prompting with explicit rules and schema descriptions.
