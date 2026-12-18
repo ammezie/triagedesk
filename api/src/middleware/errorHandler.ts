@@ -1,7 +1,8 @@
 import type { ApiError } from '@triagedesk/contract';
-import { APICallError, NoOutputGeneratedError, RetryError } from 'ai';
+import { APICallError, NoObjectGeneratedError, NoOutputGeneratedError, RetryError } from 'ai';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { tokenCounts } from '../ai/modelCallLog.js';
 import { HttpError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { TriageLoopFailedError } from '../services/triageService.js';
@@ -14,11 +15,26 @@ export const notFound: RequestHandler = (_req, res) => {
   send(res, 404, { error: 'not_found', message: 'No such route.' });
 };
 
-// Maps every failure to a stable error code the console can show. Provider
-// details stay in the logs; the client gets a short, safe message.
+// SDK errors can include the full prompt or raw output. Pick safe fields explicitly.
+function errorDetails(error: unknown) {
+  const errorType = error instanceof Error ? error.name : 'UnknownError';
+  const cause = RetryError.isInstance(error) ? error.lastError : error;
+  if (APICallError.isInstance(cause)) {
+    return { errorType, statusCode: cause.statusCode, isRetryable: cause.isRetryable };
+  }
+  if (NoObjectGeneratedError.isInstance(cause)) {
+    return {
+      errorType,
+      finishReason: cause.finishReason,
+      usage: cause.usage && tokenCounts(cause.usage),
+    };
+  }
+  return { errorType };
+}
+
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (res.headersSent) {
-    logger.error({ err: error }, 'error after response started');
+    logger.error(errorDetails(error), 'error after response started');
     res.end();
     return;
   }
@@ -41,16 +57,20 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
       return;
     }
   }
-  if (error instanceof TriageLoopFailedError || NoOutputGeneratedError.isInstance(error)) {
-    logger.warn({ err: error }, 'model returned no usable decision');
+  if (
+    error instanceof TriageLoopFailedError ||
+    NoObjectGeneratedError.isInstance(error) ||
+    NoOutputGeneratedError.isInstance(error)
+  ) {
+    logger.warn(errorDetails(error), 'model returned no usable decision');
     send(res, 502, { error: 'model_output_invalid', message: 'The model did not return a usable decision. Try again.' });
     return;
   }
   if (APICallError.isInstance(error) || RetryError.isInstance(error)) {
-    logger.warn({ err: error }, 'model provider failed');
+    logger.warn(errorDetails(error), 'model provider failed');
     send(res, 502, { error: 'provider_error', message: 'The AI provider could not be reached. Try again shortly.' });
     return;
   }
-  logger.error({ err: error }, 'unhandled error');
+  logger.error(errorDetails(error), 'unhandled error');
   send(res, 500, { error: 'internal_error', message: 'Something went wrong.' });
 };
