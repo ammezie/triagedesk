@@ -1,4 +1,9 @@
-import { TriageResultSchema, type ToolInvocation, type TriageRequest, type TriageResult } from '@triagedesk/contract';
+import {
+  TriageResultSchema,
+  type ToolInvocation,
+  type TriageRequest,
+  type TriageResult,
+} from '@triagedesk/contract';
 import { generateText, Output } from 'ai';
 import { logModelCall } from '../ai/modelCallLog.js';
 import { getModel } from '../ai/provider.js';

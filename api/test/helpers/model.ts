@@ -57,7 +57,12 @@ export function streamedToolCall(name: string, input: unknown = {}): StreamResul
     stream: simulateReadableStream<StreamPart>({
       chunks: [
         { type: 'stream-start', warnings: [] },
-        { type: 'tool-call', toolCallId: `call_${name}`, toolName: name, input: JSON.stringify(input) },
+        {
+          type: 'tool-call',
+          toolCallId: `call_${name}`,
+          toolName: name,
+          input: JSON.stringify(input),
+        },
         { type: 'finish', finishReason: { unified: 'tool-calls', raw: 'tool_calls' }, usage },
       ] as StreamPart[],
     }),
@@ -66,7 +71,9 @@ export function streamedToolCall(name: string, input: unknown = {}): StreamResul
 
 let model: MockLanguageModelV4 | null = null;
 
-export function useModel(options: ConstructorParameters<typeof MockLanguageModelV4>[0]): MockLanguageModelV4 {
+export function useModel(
+  options: ConstructorParameters<typeof MockLanguageModelV4>[0],
+): MockLanguageModelV4 {
   model = new MockLanguageModelV4(options);
   return model;
 }

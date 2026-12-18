@@ -58,7 +58,9 @@ describe('M2 tool use in triage', () => {
 describe('M2 the tools', () => {
   it("reads only the sender's own records", async () => {
     const { tools } = createTriageTools('amara@bigcorp.com');
-    expect(await tools.get_order_status.execute!({ order_id: 'ord_1004' }, callOptions)).toMatchObject({ found: true, status: 'shipped' });
+    expect(
+      await tools.get_order_status.execute!({ order_id: 'ord_1004' }, callOptions),
+    ).toMatchObject({ found: true, status: 'shipped' });
     // Jane's order, asked about from Amara's ticket, looks exactly like a missing one.
     const foreign = await tools.get_order_status.execute!({ order_id: 'ord_1001' }, callOptions);
     const missing = await tools.get_order_status.execute!({ order_id: 'ord_9999' }, callOptions);
@@ -68,11 +70,18 @@ describe('M2 the tools', () => {
 
   it('reports an unknown sender and checks account status', async () => {
     const unknown = createTriageTools('nobody@example.com');
-    expect(await unknown.tools.lookup_customer.execute!({}, callOptions)).toMatchObject({ found: false });
+    expect(await unknown.tools.lookup_customer.execute!({}, callOptions)).toMatchObject({
+      found: false,
+    });
     const felix = createTriageTools('felix@example.com');
-    expect(await felix.tools.check_account_status.execute!({}, callOptions)).toMatchObject({ found: true, status: 'suspended' });
+    expect(await felix.tools.check_account_status.execute!({}, callOptions)).toMatchObject({
+      found: true,
+      status: 'suspended',
+    });
     const jane = createTriageTools('jane@example.com');
-    const orders = (await jane.tools.list_customer_orders.execute!({}, callOptions)) as { orders: unknown[] };
+    const orders = (await jane.tools.list_customer_orders.execute!({}, callOptions)) as {
+      orders: unknown[];
+    };
     expect(orders.orders).toHaveLength(3);
   });
 
@@ -80,7 +89,10 @@ describe('M2 the tools', () => {
     const { tools, recorder } = createTriageTools('jane@example.com');
     await tools.lookup_customer.execute!({}, callOptions);
     await tools.escalate_to_human.execute!({ reason: 'Disputed charge' }, callOptions);
-    expect(recorder.invocations.map((i) => i.tool)).toEqual(['lookup_customer', 'escalate_to_human']);
+    expect(recorder.invocations.map((i) => i.tool)).toEqual([
+      'lookup_customer',
+      'escalate_to_human',
+    ]);
     expect(recorder.escalated).toBe(true);
   });
 });
@@ -88,17 +100,35 @@ describe('M2 the tools', () => {
 describe('M2 the refund policy', () => {
   it('applies the 30-day window, and the three ways an order is ineligible', async () => {
     const delivered = await findOrderById('ord_1002'); // placed 2026-11-30
-    expect(checkRefundEligibility('ord_1002', delivered, new Date('2026-12-10T00:00:00Z'))).toMatchObject({ eligible: true, reason: 'within_window' });
-    expect(checkRefundEligibility('ord_1002', delivered, new Date('2027-01-15T00:00:00Z'))).toMatchObject({ eligible: false, reason: 'outside_window' });
-    expect(checkRefundEligibility('ord_1001', await findOrderById('ord_1001'), new Date())).toMatchObject({ eligible: false, reason: 'already_refunded' });
-    expect(checkRefundEligibility('ord_9999', null, new Date())).toMatchObject({ eligible: false, reason: 'not_found' });
+    expect(
+      checkRefundEligibility('ord_1002', delivered, new Date('2026-12-10T00:00:00Z')),
+    ).toMatchObject({ eligible: true, reason: 'within_window' });
+    expect(
+      checkRefundEligibility('ord_1002', delivered, new Date('2027-01-15T00:00:00Z')),
+    ).toMatchObject({ eligible: false, reason: 'outside_window' });
+    expect(
+      checkRefundEligibility('ord_1001', await findOrderById('ord_1001'), new Date()),
+    ).toMatchObject({ eligible: false, reason: 'already_refunded' });
+    expect(checkRefundEligibility('ord_9999', null, new Date())).toMatchObject({
+      eligible: false,
+      reason: 'not_found',
+    });
     const cancelled = { ...delivered!, status: 'cancelled' as const };
-    expect(checkRefundEligibility('ord_1002', cancelled, new Date('2026-12-10T00:00:00Z')).reason).toBe('cancelled');
+    expect(
+      checkRefundEligibility('ord_1002', cancelled, new Date('2026-12-10T00:00:00Z')).reason,
+    ).toBe('cancelled');
   });
 
   it('is offered to the model as a tool scoped to the sender', async () => {
-    const { tools } = createTriageTools('amara@bigcorp.com', () => new Date('2026-12-10T00:00:00Z'));
-    expect(await tools.check_refund_eligibility.execute!({ order_id: 'ord_1002' }, callOptions)).toMatchObject({ eligible: false, reason: 'not_found' });
-    expect(await tools.check_refund_eligibility.execute!({ order_id: 'ord_1004' }, callOptions)).toMatchObject({ eligible: true });
+    const { tools } = createTriageTools(
+      'amara@bigcorp.com',
+      () => new Date('2026-12-10T00:00:00Z'),
+    );
+    expect(
+      await tools.check_refund_eligibility.execute!({ order_id: 'ord_1002' }, callOptions),
+    ).toMatchObject({ eligible: false, reason: 'not_found' });
+    expect(
+      await tools.check_refund_eligibility.execute!({ order_id: 'ord_1004' }, callOptions),
+    ).toMatchObject({ eligible: true });
   });
 });

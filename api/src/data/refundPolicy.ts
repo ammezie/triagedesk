@@ -4,11 +4,7 @@ export const REFUND_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type RefundEligibilityReason =
-  | 'within_window'
-  | 'outside_window'
-  | 'already_refunded'
-  | 'cancelled'
-  | 'not_found';
+  'within_window' | 'outside_window' | 'already_refunded' | 'cancelled' | 'not_found';
 
 export interface RefundEligibility {
   order_id: string;
@@ -24,7 +20,11 @@ export interface RefundEligibility {
  *   `placed_at` (within_window), and not after that (outside_window).
  * - `window_ends_at` is the ISO time the window closes, or null when it doesn't apply.
  */
-export function checkRefundEligibility(orderId: string, order: Order | null, now: Date): RefundEligibility {
+export function checkRefundEligibility(
+  orderId: string,
+  order: Order | null,
+  now: Date,
+): RefundEligibility {
   void orderId;
   void order;
   void now;

@@ -39,7 +39,11 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     return;
   }
   if (error instanceof ZodError) {
-    send(res, 400, { error: 'invalid_request', message: 'The request is not valid.', details: error.issues });
+    send(res, 400, {
+      error: 'invalid_request',
+      message: 'The request is not valid.',
+      details: error.issues,
+    });
     return;
   }
   if (error instanceof HttpError) {
@@ -63,12 +67,18 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     NoOutputGeneratedError.isInstance(error)
   ) {
     logger.warn(errorDetails(error), 'model returned no usable decision');
-    send(res, 502, { error: 'model_output_invalid', message: 'The model did not return a usable decision. Try again.' });
+    send(res, 502, {
+      error: 'model_output_invalid',
+      message: 'The model did not return a usable decision. Try again.',
+    });
     return;
   }
   if (APICallError.isInstance(error) || RetryError.isInstance(error)) {
     logger.warn(errorDetails(error), 'model provider failed');
-    send(res, 502, { error: 'provider_error', message: 'The AI provider could not be reached. Try again shortly.' });
+    send(res, 502, {
+      error: 'provider_error',
+      message: 'The AI provider could not be reached. Try again shortly.',
+    });
     return;
   }
   logger.error(errorDetails(error), 'unhandled error');

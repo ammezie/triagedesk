@@ -27,13 +27,16 @@ export function tokenCounts(usage: LanguageModelUsage) {
  */
 export function logModelCall(record: ModelCallRecord): void {
   const { operation, model, ticketId, finishReason, steps, usage, startedAt } = record;
-  logger.info({
-    operation,
-    model,
-    ticketId,
-    finishReason,
-    steps,
-    ...tokenCounts(usage),
-    durationMs: Date.now() - startedAt,
-  }, 'model call completed');
+  logger.info(
+    {
+      operation,
+      model,
+      ticketId,
+      finishReason,
+      steps,
+      ...tokenCounts(usage),
+      durationMs: Date.now() - startedAt,
+    },
+    'model call completed',
+  );
 }

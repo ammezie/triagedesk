@@ -1,9 +1,4 @@
-import type {
-  Category,
-  Priority,
-  Sentiment,
-  TriageRequest,
-} from '@triagedesk/contract';
+import type { Category, Priority, Sentiment, TriageRequest } from '@triagedesk/contract';
 import type { ToolName } from '../ai/tools.js';
 
 export type { ToolName };

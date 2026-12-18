@@ -28,7 +28,11 @@ export function estimateTokens(messages: readonly ModelMessage[]): number {
  */
 export async function compactHistory(
   messages: ModelMessage[],
-  options: { budget?: number; keepRecent?: number; prior?: { summary: unknown; coveredCount: number } } = {},
+  options: {
+    budget?: number;
+    keepRecent?: number;
+    prior?: { summary: unknown; coveredCount: number };
+  } = {},
 ): Promise<CompactionResult> {
   void messages;
   void options;
@@ -42,7 +46,10 @@ export async function compactHistory(
  * summarised twice, and never replaces a summary with one that covers less.
  * Throws a 404 HttpError for an unknown ticket.
  */
-export async function buildTicketContext(ticketId: string, extra: ModelMessage[] = []): Promise<ModelMessage[]> {
+export async function buildTicketContext(
+  ticketId: string,
+  extra: ModelMessage[] = [],
+): Promise<ModelMessage[]> {
   void ticketId;
   void extra;
   throw new Error('Not implemented (M4): buildTicketContext');

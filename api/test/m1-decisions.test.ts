@@ -16,14 +16,24 @@ describe('M1 the decision schema', () => {
   });
 
   it('rejects values outside the closed sets', () => {
-    expect(TriageResultSchema.safeParse(decision({ priority: 'critical' as never })).success).toBe(false);
-    expect(TriageResultSchema.safeParse(decision({ category: 'refunds' as never })).success).toBe(false);
-    expect(TriageResultSchema.safeParse(decision({ sentiment: 'angry' as never })).success).toBe(false);
-    expect(TriageResultSchema.safeParse(decision({ language: 'klingon' as never })).success).toBe(false);
+    expect(TriageResultSchema.safeParse(decision({ priority: 'critical' as never })).success).toBe(
+      false,
+    );
+    expect(TriageResultSchema.safeParse(decision({ category: 'refunds' as never })).success).toBe(
+      false,
+    );
+    expect(TriageResultSchema.safeParse(decision({ sentiment: 'angry' as never })).success).toBe(
+      false,
+    );
+    expect(TriageResultSchema.safeParse(decision({ language: 'klingon' as never })).success).toBe(
+      false,
+    );
   });
 
   it('limits the free-text fields and requires every field', () => {
-    expect(TriageResultSchema.safeParse(decision({ summary: 'x'.repeat(281) })).success).toBe(false);
+    expect(TriageResultSchema.safeParse(decision({ summary: 'x'.repeat(281) })).success).toBe(
+      false,
+    );
     expect(TriageResultSchema.safeParse(decision({ suggested_action: '' })).success).toBe(false);
     const { needs_human: _omitted, ...missing } = decision();
     expect(TriageResultSchema.safeParse(missing).success).toBe(false);
@@ -31,9 +41,13 @@ describe('M1 the decision schema', () => {
 
   it('validates the incoming ticket', () => {
     expect(TriageRequestSchema.safeParse(ticket).success).toBe(true);
-    expect(TriageRequestSchema.safeParse({ ...ticket, customer_email: 'not-an-email' }).success).toBe(false);
+    expect(
+      TriageRequestSchema.safeParse({ ...ticket, customer_email: 'not-an-email' }).success,
+    ).toBe(false);
     expect(TriageRequestSchema.safeParse({ ...ticket, subject: '   ' }).success).toBe(false);
-    expect(TriageRequestSchema.safeParse({ ...ticket, body: 'x'.repeat(8001) }).success).toBe(false);
+    expect(TriageRequestSchema.safeParse({ ...ticket, body: 'x'.repeat(8001) }).success).toBe(
+      false,
+    );
   });
 });
 

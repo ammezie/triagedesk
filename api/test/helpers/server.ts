@@ -20,7 +20,10 @@ export function post(url: string, body: unknown, init: RequestInit = {}) {
   return fetch(url, {
     ...init,
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...(init.headers as Record<string, string> | undefined) },
+    headers: {
+      'content-type': 'application/json',
+      ...(init.headers as Record<string, string> | undefined),
+    },
     body: JSON.stringify(body),
   });
 }
