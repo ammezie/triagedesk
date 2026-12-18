@@ -1,6 +1,10 @@
 import type { ModelMessage } from 'ai';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { buildTicketContext, compactHistory, estimateTokens } from '../src/services/contextService.js';
+import {
+  buildTicketContext,
+  compactHistory,
+  estimateTokens,
+} from '../src/services/contextService.js';
 import { recordMessage } from '../src/services/ticketService.js';
 import { resetDatabase } from './helpers/db.js';
 import { decision } from './helpers/fixtures.js';
@@ -53,12 +57,22 @@ describe('M4 buildTicketContext', () => {
 
   async function longTicket(turns: number) {
     useModel({ doGenerate: [finalText(decision())] });
-    const res = await post(`${server.url}/tickets`, { customer_email: 'jane@example.com', subject: 'Refund', body: 'Where is my refund?' });
-    if (res.status !== 201) throw new Error(`These tests need POST /tickets from Milestone 3 (got ${res.status})`);
+    const res = await post(`${server.url}/tickets`, {
+      customer_email: 'jane@example.com',
+      subject: 'Refund',
+      body: 'Where is my refund?',
+    });
+    if (res.status !== 201)
+      throw new Error(`These tests need POST /tickets from Milestone 3 (got ${res.status})`);
     const created = await res.json();
     const id = created.ticket.id as string;
     for (let i = 0; i < turns; i++) {
-      await recordMessage(id, i % 2 === 0 ? 'assistant' : 'customer', `turn ${i} ${'y'.repeat(1200)}`, new Date(Date.UTC(2026, 11, 1, 0, i + 1)));
+      await recordMessage(
+        id,
+        i % 2 === 0 ? 'assistant' : 'customer',
+        `turn ${i} ${'y'.repeat(1200)}`,
+        new Date(Date.UTC(2026, 11, 1, 0, i + 1)),
+      );
     }
     return id;
   }

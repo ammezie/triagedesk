@@ -29,9 +29,19 @@ export const TriageResultSchema = z.object({
     'Urgent for many people blocked, money at risk or security concerns. High when one customer cannot use the product. Medium when an answer is needed soon. Low for feedback and requests.',
   ),
   sentiment: SentimentSchema.describe('The tone of the customer’s own words.'),
-  language: LanguageSchema.describe('The language of the customer’s own sentences, ignoring quoted material.'),
-  summary: z.string().min(1).max(280).describe('Summarize the issue and its impact in 1 to 280 characters.'),
-  suggested_action: z.string().min(1).max(280).describe('Give the support agent a concrete next step in 1 to 280 characters.'),
+  language: LanguageSchema.describe(
+    'The language of the customer’s own sentences, ignoring quoted material.',
+  ),
+  summary: z
+    .string()
+    .min(1)
+    .max(280)
+    .describe('Summarize the issue and its impact in 1 to 280 characters.'),
+  suggested_action: z
+    .string()
+    .min(1)
+    .max(280)
+    .describe('Give the support agent a concrete next step in 1 to 280 characters.'),
   needs_human: z.boolean().describe('True when the issue requires human escalation.'),
 });
 export type TriageResult = z.infer<typeof TriageResultSchema>;

@@ -4,11 +4,7 @@ export const REFUND_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type RefundEligibilityReason =
-  | 'within_window'
-  | 'outside_window'
-  | 'already_refunded'
-  | 'cancelled'
-  | 'not_found';
+  'within_window' | 'outside_window' | 'already_refunded' | 'cancelled' | 'not_found';
 
 export interface RefundEligibility {
   order_id: string;

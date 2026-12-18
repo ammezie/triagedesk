@@ -37,8 +37,9 @@ The incoming ticket has a valid email (at most 254 characters), a subject of 1 t
 3. **The tests are the spec.** Never edit, skip, delete or weaken anything in `api/test/`, and never change the provided types or the stubs' signatures. If you believe a test is wrong, stop and explain why.
 4. **Hands off their files.** Apart from recording agreed decisions in `DECISIONS.md`, never write or edit the eval cases in `api/src/evals/cases.ts`, anything in `reports/`, or the README's design note and "what I'd do next" sections.
 5. **No paid calls.** Don't run anything that calls a real model provider: `pnpm --filter api eval`, or a server with a real key. When a live check is due, print the exact commands for the human, and stop.
-6. **One milestone at a time,** on a branch named `m1-decisions`, `m2-tools`, `m3-tickets`, `m4-replies-context`, `m5-evals` or `m6-console`. Commit in small steps with messages that say why. In the pull request that completes a milestone, add it to `MILESTONES` in `.github/workflows/ci.yml` (for example `'m1 m2'`), so CI runs its tests from then on.
-7. **Explain as you go.** After each meaningful change, say in two or three sentences what you did and why, and flag anything subtle: a transaction boundary, where a rule is enforced, a prompt choice.
+6. **One milestone at a time,** on a branch named `m1-decisions`, `m2-tools`, `m3-tickets`, `m4-replies-context`, `m5-evals` or `m6-console`. Commit in small steps. In the pull request that completes a milestone, add it to `MILESTONES` in `.github/workflows/ci.yml` (for example `'m1 m2'`), so CI runs its tests from then on.
+7. **Conventional Commits.** Write every commit message as `type(scope): summary`, following [Conventional Commits](https://www.conventionalcommits.org). Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `build`, `perf`. Scopes: `api`, `web`, `contract`, `db`, `evals`, `ci`, or leave it out when a change spans several. Keep the summary in the imperative and under 72 characters, with no trailing full stop, for example `feat(api): scope tool lookups to the ticket sender`. Put the why in the body. Mark a breaking change with `!` after the type or scope, and explain it in a `BREAKING CHANGE:` footer.
+8. **Explain as you go.** After each meaningful change, say in two or three sentences what you did and why, and flag anything subtle: a transaction boundary, where a rule is enforced, a prompt choice.
 
 ## Stack and commands
 
@@ -50,6 +51,7 @@ TypeScript, Express 5, AI SDK 7, PostgreSQL, Drizzle ORM, React and Vite, pnpm w
 | `pnpm test:m1` … `pnpm test:m5` | One milestone's tests: a scripted model and in-memory Postgres, free |
 | `pnpm test` | Every test |
 | `pnpm typecheck` | Strict TypeScript across the workspace |
+| `pnpm format` | Format everything with Prettier (CI checks it) |
 | `pnpm --filter api db:generate` | Generate a migration from `api/src/db/schema.ts` |
 | `docker compose up -d` | Local Postgres, for the human's live checks |
 
@@ -117,3 +119,18 @@ Tests replace `api/src/ai/provider.ts` and `api/src/db/client.ts`, so implementa
 - Validate input at the HTTP boundary with the contract's schemas.
 - Never log customer text.
 - Prefer small, plain functions over abstractions. This codebase is meant to be read and explained.
+
+## Readable code
+
+Write code that's clean, spacious and clear. A reader should follow it top to bottom without scrolling back.
+
+Prettier handles layout: run `pnpm format` before every commit. CI runs `pnpm format:check` and fails on unformatted code. The rules below cover what a formatter can't.
+
+- **Give the code room.** Leave a blank line between logical steps inside a function, and between functions. Never pack several arguments, properties or statements onto one line to save space. When a call or object doesn't fit comfortably on one line, put one argument or property per line.
+- **Keep lines short:** about 100 characters at most.
+- **Use names that say what something is.** For example, `senderOrders`, not `so` or `data`. Booleans read as questions: `isEligible`, `hasEscalated`.
+- **One job per function.** Keep functions short enough to read without scrolling. Pull a step out into a named helper when the name explains it better than a comment would.
+- **Prefer flat to nested.** Return early instead of nesting `if`s. Avoid nested ternaries and clever one-liners.
+- **Comment the why, not the what.** Explain decisions, constraints and non-obvious behaviour in a sentence. Don't narrate what the code plainly does.
+- **Be consistent with what's already there:** naming, file layout, error handling and import order.
+- **Leave it tidy.** Remove dead code, unused imports and debugging output before committing.
