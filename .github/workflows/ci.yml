@@ -23,7 +23,7 @@ jobs:
       # in-memory Postgres: no secrets, no cost.
       - name: Test finished milestones
         env:
-          MILESTONES: 'm1'
+          MILESTONES: 'm1 m2'
         run: |
           if [ -z "$MILESTONES" ]; then echo "No finished milestones yet."; fi
           for m in $MILESTONES; do pnpm test:$m; done
