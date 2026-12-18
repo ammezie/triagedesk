@@ -118,3 +118,16 @@ Tests replace `api/src/ai/provider.ts` and `api/src/db/client.ts`, so implementa
 - Validate input at the HTTP boundary with the contract's schemas.
 - Never log customer text.
 - Prefer small, plain functions over abstractions. This codebase is meant to be read and explained.
+
+## Readable code
+
+Write code that's clean, spacious and clear. A reader should follow it top to bottom without scrolling back.
+
+- **Give the code room.** Leave a blank line between logical steps inside a function, and between functions. Never pack several arguments, properties or statements onto one line to save space. When a call or object doesn't fit comfortably on one line, put one argument or property per line.
+- **Keep lines short:** about 100 characters at most.
+- **Use names that say what something is.** For example, `senderOrders`, not `so` or `data`. Booleans read as questions: `isEligible`, `hasEscalated`.
+- **One job per function.** Keep functions short enough to read without scrolling. Pull a step out into a named helper when the name explains it better than a comment would.
+- **Prefer flat to nested.** Return early instead of nesting `if`s. Avoid nested ternaries and clever one-liners.
+- **Comment the why, not the what.** Explain decisions, constraints and non-obvious behaviour in a sentence. Don't narrate what the code plainly does.
+- **Be consistent with what's already there:** naming, file layout, error handling and import order.
+- **Leave it tidy.** Remove dead code, unused imports and debugging output before committing.
