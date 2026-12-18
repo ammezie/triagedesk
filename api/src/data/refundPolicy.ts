@@ -25,8 +25,17 @@ export function checkRefundEligibility(
   order: Order | null,
   now: Date,
 ): RefundEligibility {
-  void orderId;
-  void order;
-  void now;
-  throw new Error('Not implemented (M2): checkRefundEligibility');
+  const ineligible = { order_id: orderId, eligible: false, window_ends_at: null };
+  if (!order) return { ...ineligible, reason: 'not_found' };
+  if (order.status === 'refunded') return { ...ineligible, reason: 'already_refunded' };
+  if (order.status === 'cancelled') return { ...ineligible, reason: 'cancelled' };
+
+  const deadline = Date.parse(order.placed_at) + REFUND_WINDOW_DAYS * DAY_MS;
+  const eligible = now.getTime() <= deadline;
+  return {
+    order_id: orderId,
+    eligible,
+    reason: eligible ? 'within_window' : 'outside_window',
+    window_ends_at: new Date(deadline).toISOString(),
+  };
 }
