@@ -53,7 +53,8 @@ export function createTriageTools(
           entry.output = await run(args);
           return entry.output;
         } catch (error) {
-          entry.error = error instanceof z.ZodError ? 'Invalid tool input' : 'Tool execution failed';
+          entry.error =
+            error instanceof z.ZodError ? 'Invalid tool input' : 'Tool execution failed';
           throw new Error(entry.error);
         }
       },
@@ -72,7 +73,8 @@ export function createTriageTools(
 
   const tools: TriageTools = {
     lookup_customer: recordedTool(
-      'lookup_customer', noInput,
+      'lookup_customer',
+      noInput,
       'Identify the sender. Returns whether they were found and their customer ID, name and plan.',
       async () => {
         const customer = await findCustomerByEmail(customerEmail);
@@ -81,7 +83,8 @@ export function createTriageTools(
       },
     ),
     list_customer_orders: recordedTool(
-      'list_customer_orders', noInput,
+      'list_customer_orders',
+      noInput,
       'When an order ID is missing or unclear, list the sender’s orders by ID, status, placement date and total in USD, newest first.',
       async () => {
         const orders = await senderOrders();
@@ -89,13 +92,17 @@ export function createTriageTools(
         return {
           found: true,
           orders: orders.map(({ id, status, placed_at, total_usd }) => ({
-            order_id: id, status, placed_at, total_usd,
+            order_id: id,
+            status,
+            placed_at,
+            total_usd,
           })),
         };
       },
     ),
     get_order_status: recordedTool(
-      'get_order_status', orderInput,
+      'get_order_status',
+      orderInput,
       'Verify an order, delivery or refund. Returns status, placement date, total in USD, tracking and refund date if found.',
       async ({ order_id }) => {
         const order = await senderOrder(order_id);
@@ -105,7 +112,8 @@ export function createTriageTools(
       },
     ),
     check_account_status: recordedTool(
-      'check_account_status', noInput,
+      'check_account_status',
+      noInput,
       'Investigate access, suspension or payment issues. Returns account status, last payment status, seats and account note if found.',
       async () => {
         const customer = await findCustomerByEmail(customerEmail);
@@ -117,12 +125,14 @@ export function createTriageTools(
       },
     ),
     check_refund_eligibility: recordedTool(
-      'check_refund_eligibility', orderInput,
+      'check_refund_eligibility',
+      orderInput,
       'Before recommending a refund, check the policy. Returns the order ID, eligibility, reason and refund deadline.',
       async ({ order_id }) => checkRefundEligibility(order_id, await senderOrder(order_id), now()),
     ),
     escalate_to_human: recordedTool(
-      'escalate_to_human', escalationInput,
+      'escalate_to_human',
+      escalationInput,
       'When escalation is required, give a brief reason for human review. Returns confirmation that the ticket was escalated.',
       async () => {
         recorder.escalated = true;

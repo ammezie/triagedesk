@@ -1,5 +1,16 @@
-import { TriageResultSchema, type ToolInvocation, type TriageRequest, type TriageResult } from '@triagedesk/contract';
-import { generateText, isStepCount, NoObjectGeneratedError, NoOutputGeneratedError, Output } from 'ai';
+import {
+  TriageResultSchema,
+  type ToolInvocation,
+  type TriageRequest,
+  type TriageResult,
+} from '@triagedesk/contract';
+import {
+  generateText,
+  isStepCount,
+  NoObjectGeneratedError,
+  NoOutputGeneratedError,
+  Output,
+} from 'ai';
 import { logModelCall } from '../ai/modelCallLog.js';
 import { getModel } from '../ai/provider.js';
 import { createTriageTools } from '../ai/tools.js';

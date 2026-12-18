@@ -20,7 +20,11 @@ export interface RefundEligibility {
  *   `placed_at` (within_window), and not after that (outside_window).
  * - `window_ends_at` is the ISO time the window closes, or null when it doesn't apply.
  */
-export function checkRefundEligibility(orderId: string, order: Order | null, now: Date): RefundEligibility {
+export function checkRefundEligibility(
+  orderId: string,
+  order: Order | null,
+  now: Date,
+): RefundEligibility {
   const ineligible = { order_id: orderId, eligible: false, window_ends_at: null };
   if (!order) return { ...ineligible, reason: 'not_found' };
   if (order.status === 'refunded') return { ...ineligible, reason: 'already_refunded' };
