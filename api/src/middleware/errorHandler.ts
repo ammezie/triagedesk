@@ -18,7 +18,8 @@ export const notFound: RequestHandler = (_req, res) => {
 // SDK errors can include the full prompt or raw output. Pick safe fields explicitly.
 function errorDetails(error: unknown) {
   const errorType = error instanceof Error ? error.name : 'UnknownError';
-  const cause = RetryError.isInstance(error) ? error.lastError : error;
+  const failure = error instanceof TriageLoopFailedError ? error.cause : error;
+  const cause = RetryError.isInstance(failure) ? failure.lastError : failure;
   if (APICallError.isInstance(cause)) {
     return { errorType, statusCode: cause.statusCode, isRetryable: cause.isRetryable };
   }
