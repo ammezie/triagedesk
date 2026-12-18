@@ -39,7 +39,6 @@ The incoming ticket has a valid email (at most 254 characters), a subject of 1 t
 5. **No paid calls.** Don't run anything that calls a real model provider: `pnpm --filter api eval`, or a server with a real key. When a live check is due, print the exact commands for the human, and stop.
 6. **One milestone at a time,** on a branch named `m1-decisions`, `m2-tools`, `m3-tickets`, `m4-replies-context`, `m5-evals` or `m6-console`. Commit in small steps with messages that say why. In the pull request that completes a milestone, add it to `MILESTONES` in `.github/workflows/ci.yml` (for example `'m1 m2'`), so CI runs its tests from then on.
 7. **Explain as you go.** After each meaningful change, say in two or three sentences what you did and why, and flag anything subtle: a transaction boundary, where a rule is enforced, a prompt choice.
-8. **Don't write their explain-back.** The pull request description's "How it works" section is the human's. Leave it empty in any PR you draft.
 
 ## Stack and commands
 
