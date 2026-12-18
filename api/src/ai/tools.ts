@@ -3,6 +3,7 @@ import type { Tool } from 'ai';
 import { z } from 'zod';
 import { checkRefundEligibility } from '../data/refundPolicy.js';
 import { findAccount, findCustomerByEmail, listOrdersForCustomer } from '../data/store.js';
+import type { Order } from '../data/types.js';
 
 export const TOOL_NAMES = [
   'lookup_customer',
@@ -26,6 +27,16 @@ export interface ToolRecorder {
 const noInput = z.strictObject({});
 const orderInput = z.strictObject({ order_id: z.string().regex(/^ord_[0-9]+$/) });
 const escalationInput = z.strictObject({ reason: z.string().trim().min(1) });
+
+function orderSummary(order: Order) {
+  return {
+    order_id: order.id,
+    item_descriptions: order.items.map((item) => item.description),
+    status: order.status,
+    placed_at: order.placed_at,
+    total_usd: order.total_usd,
+  };
+}
 
 export function createTriageTools(
   customerEmail: string,
@@ -85,30 +96,32 @@ export function createTriageTools(
     list_customer_orders: recordedTool(
       'list_customer_orders',
       noInput,
-      'When an order ID is missing or unclear, list the sender’s orders by ID, status, placement date and total in USD, newest first.',
+      'Match the sender’s description to an order when the ID is missing or unclear. ' +
+        'Returns IDs, item descriptions, status, placement date and USD total, newest first.',
       async () => {
         const orders = await senderOrders();
+
         if (!orders) return { found: false, orders: [] };
-        return {
-          found: true,
-          orders: orders.map(({ id, status, placed_at, total_usd }) => ({
-            order_id: id,
-            status,
-            placed_at,
-            total_usd,
-          })),
-        };
+
+        return { found: true, orders: orders.map(orderSummary) };
       },
     ),
     get_order_status: recordedTool(
       'get_order_status',
       orderInput,
-      'Verify an order, delivery or refund. Returns status, placement date, total in USD, tracking and refund date if found.',
+      'Verify the matching order, delivery or refund. Returns the order ID, item descriptions, ' +
+        'status, placement date, USD total, tracking and refund date if found.',
       async ({ order_id }) => {
         const order = await senderOrder(order_id);
+
         if (!order) return { found: false, order_id };
-        const { status, placed_at, total_usd, tracking, refunded_at } = order;
-        return { found: true, order_id, status, placed_at, total_usd, tracking, refunded_at };
+
+        return {
+          found: true,
+          ...orderSummary(order),
+          tracking: order.tracking,
+          refunded_at: order.refunded_at,
+        };
       },
     ),
     check_account_status: recordedTool(

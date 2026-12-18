@@ -80,7 +80,8 @@ export async function triageTicket(request: TriageRequest): Promise<TriageOutput
       prompt: wrapCustomerText(`Subject: ${request.subject}\n\n${request.body}`),
       // The SDK reports usage before it validates the final output.
       onEnd: ({ finishReason, usage, steps, toolCalls }) => {
-        // Invalid calls and calls in a truncated final step never reach execute.
+        // The SDK lists toolCalls from every step in call order. Those indices let us
+        // restore invalid or truncated calls that never reached execute.
         toolCalls.forEach((call, index) => {
           if (call.invalid || index >= recorder.invocations.length) {
             recorder.invocations.splice(index, 0, {
@@ -91,6 +92,7 @@ export async function triageTicket(request: TriageRequest): Promise<TriageOutput
             });
           }
         });
+
         logModelCall({
           operation: 'triage',
           model: env.MODEL_STANDARD,
