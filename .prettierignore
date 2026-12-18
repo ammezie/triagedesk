@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+api/drizzle
+api/eval-results
+*.md

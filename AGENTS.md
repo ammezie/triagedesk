@@ -51,6 +51,7 @@ TypeScript, Express 5, AI SDK 7, PostgreSQL, Drizzle ORM, React and Vite, pnpm w
 | `pnpm test:m1` … `pnpm test:m5` | One milestone's tests: a scripted model and in-memory Postgres, free |
 | `pnpm test` | Every test |
 | `pnpm typecheck` | Strict TypeScript across the workspace |
+| `pnpm format` | Format everything with Prettier (CI checks it) |
 | `pnpm --filter api db:generate` | Generate a migration from `api/src/db/schema.ts` |
 | `docker compose up -d` | Local Postgres, for the human's live checks |
 
@@ -122,6 +123,8 @@ Tests replace `api/src/ai/provider.ts` and `api/src/db/client.ts`, so implementa
 ## Readable code
 
 Write code that's clean, spacious and clear. A reader should follow it top to bottom without scrolling back.
+
+Prettier handles layout: run `pnpm format` before every commit. CI runs `pnpm format:check` and fails on unformatted code. The rules below cover what a formatter can't.
 
 - **Give the code room.** Leave a blank line between logical steps inside a function, and between functions. Never pack several arguments, properties or statements onto one line to save space. When a call or object doesn't fit comfortably on one line, put one argument or property per line.
 - **Keep lines short:** about 100 characters at most.

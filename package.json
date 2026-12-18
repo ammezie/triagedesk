@@ -15,6 +15,11 @@
     "test:m2": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m2",
     "test:m3": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m3",
     "test:m4": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m4",
-    "test:m5": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m5"
+    "test:m5": "pnpm --filter @triagedesk/contract build && pnpm --filter api test m5",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }
